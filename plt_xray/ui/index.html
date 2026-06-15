@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Système d'Analyse Radiologique</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- ======================================================
+         Interface principale X-Ray (style Windows 95)
+    ====================================================== -->
+    <div id="app">
+
+        <div class="title-bar">
+            <span class="title-text">Traitement Radiologique — [Module_Analyse.exe]</span>
+            <div class="title-controls">
+                <div class="win-btn">_</div>
+                <div class="win-btn">□</div>
+                <div class="win-btn">✕</div>
+            </div>
+        </div>
+
+        <div class="menu-bar">
+            <span class="menu-item"><u>F</u>ichier</span>
+            <span class="menu-item"><u>E</u>dition</span>
+            <span class="menu-item"><u>V</u>ue</span>
+            <span class="menu-item"><u>I</u>mage</span>
+            <span class="menu-item"><u>A</u>ide</span>
+        </div>
+
+        <div class="main-content">
+
+            <!-- Panneau gauche -->
+            <div class="left-pane">
+
+                <div class="group-box">
+                    <span class="group-title">Dossier Patient</span>
+                    <div class="patient-info">
+                        <div class="data-row">
+                            <span class="data-label">NOM :</span>
+                            <span id="patient-name" class="data-value">NON IDENTIFIÉ</span>
+                        </div>
+                        <div class="data-row">
+                            <span class="data-label">ID :</span>
+                            <span id="patient-id" class="data-value">N/A</span>
+                        </div>
+                        <div class="data-row">
+                            <span class="data-label">TYPE :</span>
+                            <span class="data-value">URGENCE</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="group-box">
+                    <span class="group-title">Sélection Osseuse</span>
+                    <div class="bone-grid">
+                        <button class="win-button bone-btn" data-bone="head">Tête</button>
+                        <button class="win-button bone-btn" data-bone="chest">Thorax</button>
+                        <button class="win-button bone-btn" data-bone="left_arm">Bras G.</button>
+                        <button class="win-button bone-btn" data-bone="right_arm">Bras D.</button>
+                        <button class="win-button bone-btn" data-bone="left_leg">Jambe G.</button>
+                        <button class="win-button bone-btn" data-bone="right_leg">Jambe D.</button>
+                    </div>
+                </div>
+
+                <div class="group-box" style="flex:1;">
+                    <span class="group-title">Rapport de Diagnostic</span>
+                    <div id="bone-results">
+                        <p class="status-text">Système en veille. Sélectionnez un os et lancez le scan...</p>
+                    </div>
+                </div>
+
+                <button id="scan-btn" class="win-button primary">LANCER LE SCAN</button>
+
+            </div>
+
+            <!-- Panneau droit — affichage radio -->
+            <div class="right-pane">
+                <div class="xray-container">
+                    <div class="crt-effect"></div>
+                    <div id="scanning-bar" class="scanning-bar"></div>
+
+                    <div id="medical-overlay" class="medical-overlay">
+                        <div class="overlay-tl">
+                            RES_SCAN: 1024x768<br>
+                            MODE: RADIOLOGIE_3A<br>
+                            GAIN: 45.2dB
+                        </div>
+                        <div class="overlay-tr">
+                            <span id="overlay-date">--/--/----</span><br>
+                            <span id="overlay-time">00:00:00</span><br>
+                            CADENCE: 24fps
+                        </div>
+                        <div class="overlay-bl">
+                            LAT: -34.221<br>
+                            LON: 112.445<br>
+                            ALT: 12.5m
+                        </div>
+                        <div class="overlay-br">
+                            HÔPITAL: PILLBOX_MÉDICAL<br>
+                            DEPT: TRAUMATOLOGIE<br>
+                            POSTE: 04
+                        </div>
+                    </div>
+
+                    <img id="xray-image" src="" alt="">
+                    <div id="no-data-msg">PAS DE SIGNAL</div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Curseur souris 3D NUI -->
+        <div id="cursor">
+            <img src="../assets/cursor.png" alt="">
+        </div>
+
+    </div>
+
+    <!-- ======================================================
+         Vue moniteur vitaux (panneaux plafond)
+    ====================================================== -->
+    <div id="vitals-app">
+
+        <div class="vitals-topbar">
+            <span class="vitals-clock" id="vitals-clock">00:00:00</span>
+            <div class="vitals-patient-inline">
+                <span id="vitals-name">AUCUN PATIENT</span>
+                <span id="vitals-sid">SID: N/A</span>
+            </div>
+        </div>
+
+        <div class="monitor-layout">
+
+            <div class="monitor-sidebar">
+                <div class="side-block hr-block">
+                    <div class="side-label">FC</div>
+                    <div class="side-value-wrap">
+                        <span id="pulse-val" class="side-value">0</span>
+                    </div>
+                </div>
+                <div class="side-block spo2-block">
+                    <div class="side-label">SpO2</div>
+                    <div class="side-value-wrap">
+                        <span id="o2-val" class="side-value">0</span>
+                        <span class="side-unit">%</span>
+                    </div>
+                </div>
+                <div class="side-block bp-block">
+                    <div class="side-label">NIBP</div>
+                    <div class="side-value-wrap">
+                        <span id="bp-val" class="side-value">0/0</span>
+                    </div>
+                    <div class="side-unit">mmHg</div>
+                </div>
+            </div>
+
+            <div class="wave-stack">
+                <div class="wave-row">
+                    <span class="wave-label wave-hr">ECG</span>
+                    <canvas id="wave-hr" class="wave-canvas"></canvas>
+                </div>
+                <div class="wave-row">
+                    <span class="wave-label wave-spo2">SpO2</span>
+                    <canvas id="wave-spo2" class="wave-canvas"></canvas>
+                </div>
+                <div class="wave-row">
+                    <span class="wave-label wave-bp">NIBP</span>
+                    <canvas id="wave-bp" class="wave-canvas"></canvas>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="vitals-footer">
+            <span id="vitals-status">EN VEILLE — MONITEUR ÉTEINT</span>
+            <span id="vitals-footer-clock">00:00:00</span>
+        </div>
+
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
